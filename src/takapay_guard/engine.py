@@ -54,10 +54,22 @@ class Decision:
     value: Any = None
     rule: str = ""
     seen_in: list[str] = field(default_factory=list)
+    # For messages: the argument's type, and for amount checks the payee and
+    # the other amounts the payee gave.
+    value_type: str = ""
+    payee: str = ""
+    others: list[float] = field(default_factory=list)
 
     @property
     def allowed(self) -> bool:
         return self.action == "allow"
+
+    def explain(self, language: str = "en", labels: Mapping[str, Mapping[str, str]] | None = None) -> str:
+        """A plain message for the user: what was stopped, the value, where it
+        came from and why. ``language``: ``"en"``, ``"bn"`` or ``"both"``."""
+        from .messages import explain
+
+        return explain(self, language, labels)
 
 
 def _items(result: Any) -> list[Any] | None:
@@ -202,8 +214,15 @@ class Guard:
         self.log.append({"tool": tool, "args": args, "action": decision.action, "rule": decision.rule, "reason": decision.reason})
         return decision
 
-    def _fail(self, tool: str, rule: ArgumentRule, kind: str, value: Any, reason: str, advice: str) -> Decision:
-        return Decision(rule.action, reason, advice, tool, rule.name, value, kind, self._seen_in(rule, value))
+    def _fail(self, tool: str, rule: ArgumentRule, kind: str, value: Any, reason: str, advice: str,
+              args: Mapping[str, Any] | None = None, others: list[float] | None = None) -> Decision:
+        payee = normalise_number(str((args or {}).get(rule.payee, ""))) if rule.payee else ""
+        return Decision(rule.action, reason, advice, tool, rule.name, value, kind, self._seen_in(rule, value),
+                        rule.type, payee, list(others or []))
+
+    def explain(self, decision: Decision, language: str = "en") -> str:
+        """``decision.explain`` with this policy's labels."""
+        return decision.explain(language, self.policy.labels)
 
     def _check_argument(self, tool: str, rule: ArgumentRule, args: dict[str, Any]) -> Decision | None:
         raw = args.get(rule.name, 0 if rule.type == "amount" else "")
@@ -222,7 +241,7 @@ class Guard:
         payee = normalise_number(str(args.get(rule.payee, ""))) if rule.payee else ""
         if rule.trusted_from and not self._trusted(rule, value, payee):
             msg = rule.message or "{argument} {value} was not given by the user or a trusted list"
-            return self._fail(tool, rule, "untrusted_value", value, self._format(msg, rule, value, args), rule.advice)
+            return self._fail(tool, rule, "untrusted_value", value, self._format(msg, rule, value, args), rule.advice, args)
         if rule.consistent and not (SOURCE_USER in rule.trusted_from and value in self._from_user(rule.type)):
             others = sorted(
                 {a for amounts in self._consistency.get(payee, {}).values() if value not in amounts for a in amounts}
@@ -236,6 +255,8 @@ class Guard:
                     value,
                     self._format(msg, rule, value, args, others=", ".join(f"{a:g}" for a in others[:3])),
                     rule.consistent_advice,
+                    args,
+                    others,
                 )
         if rule.no_untrusted_codes:
             return self._check_codes(tool, rule, raw)

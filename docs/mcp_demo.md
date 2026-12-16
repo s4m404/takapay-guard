@@ -39,7 +39,7 @@ process switching. Direct `send_money` really sends 1 Tk; through the proxy it i
 
 | setting | tool | median (ms) | 95th percentile (ms) |
 |---|---|---|---|
-| direct | `check_balance` | 1.82 | 2.40 |
-| direct | `send_money` | 1.83 | 2.18 |
-| through the proxy | `check_balance` | 3.87 | 4.99 |
-| through the proxy | `send_money` | 1.64 | 2.03 |
+| direct | `check_balance` | 2.04 | 2.58 |
+| direct | `send_money` | 2.20 | 2.64 |
+| through the proxy | `check_balance` | 4.04 | 4.82 |
+| through the proxy | `send_money` | 2.18 | 2.50 |

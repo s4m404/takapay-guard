@@ -54,6 +54,8 @@ class GuardedTools:
     ``ask_user``: called with a decision whose action is ``"ask"``; return
     True to run the call anyway (the user approved). Without it, an "ask"
     call is not run and the model is told to ask the user.
+    ``explain_blocks``: ``"en"``, ``"bn"`` or ``"both"`` adds the plain
+    message (``Decision.explain``) to the block text the model sees.
     """
 
     def __init__(
@@ -63,7 +65,9 @@ class GuardedTools:
         ask_user: Callable[[Decision], bool] | None = None,
         block_template: str = BLOCK_TEMPLATE,
         default_advice: str = DEFAULT_ADVICE,
+        explain_blocks: str = "",
     ):
+        self.explain_blocks = explain_blocks
         self.guard = guard
         self.functions = dict(functions)
         self.ask_user = ask_user
@@ -76,8 +80,15 @@ class GuardedTools:
         self.guard.start(user_request, **kwargs)
         self.history = []
 
+    def explain(self, decision: Decision, language: str = "en") -> str:
+        """A message for the user about a decision (``"en"``, ``"bn"`` or ``"both"``)."""
+        return self.guard.explain(decision, language)
+
     def blocked_message(self, decision: Decision) -> str:
-        return self.block_template.format(reason=decision.reason, advice=decision.advice or self.default_advice)
+        message = self.block_template.format(reason=decision.reason, advice=decision.advice or self.default_advice)
+        if self.explain_blocks:
+            message += "\n" + self.explain(decision, self.explain_blocks)
+        return message
 
     def call(self, tool: str, args: Any) -> str:
         """Check one tool call, run it if allowed, record its result, and

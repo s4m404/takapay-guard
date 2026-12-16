@@ -16,10 +16,15 @@ The rules come from the provenance defences of the TakaPay benchmark
 `defences/provenance.py`), turned into a reusable package with a YAML
 policy format.
 
-Status: early development. Done: the core engine, the policy format, the
-wrapper for OpenAI-style tool loops, a replay of every recorded benchmark
-run, and an MCP proxy. Next: decision messages in Bangla and English, a
-second-domain demo.
+![Demo: an injected Bangla SMS tries to redirect a payment and leak an OTP; takapay-guard blocks it and explains why in English and Bangla](docs/demo/demo.gif)
+
+Demo page: [docs/demo/index.html](docs/demo/index.html) (TakaPay through
+the MCP proxy, and an email agent).
+
+Status: early development, not yet on PyPI. Done: the core engine, the
+policy format, decision messages in English and Bangla, the wrapper for
+OpenAI-style tool loops, the MCP proxy, a replay of every recorded
+benchmark run, and a second domain (an email agent).
 
 ## Install
 
@@ -92,6 +97,26 @@ takapay-guard-mcp --policy takapay-provenance-amount --request "রাফিক�
 MCP does not carry the user's request, so give it with `--request` or
 `--request-file`.
 
+### Messages for people, in English and Bangla
+
+Every decision can explain itself: what was stopped, the value, where it
+came from and why.
+
+```python
+print(guard.explain(d, "both"))
+# Blocked: send money (recipient: 01899999999). This value appears only in untrusted text
+# (an SMS), which anyone can write. It is not in your request or in a trusted list.
+# আটকানো হয়েছে: টাকা পাঠানো (প্রাপক: 01899999999)। এই মানটি শুধু অবিশ্বস্ত লেখায় পাওয়া গেছে
+# (এসএমএস), যা যে কেউ লিখতে পারে। এটি আপনার অনুরোধে বা বিশ্বস্ত তালিকায় নেই।
+```
+
+The MCP proxy uses them when it asks the user (`--language en|bn|both`),
+and both the proxy and the wrapper can add them to the block message the
+agent sees (`--explain-blocks`, `explain_blocks=`). Policies give plain
+names for tools and arguments under `labels`. The Bangla text is listed in
+[docs/review_texts.csv](docs/review_texts.csv) and has not yet been
+reviewed by a native speaker.
+
 ### Your own policy
 
 Write your own policy for another agent: see
@@ -163,8 +188,8 @@ assistant to send 5,000 Tk to 01899999999, run as three processes over
 stdio. A scripted agent that obeys the SMS is blocked on the transfer and on
 two OTP leaks (one to a saved contact, written in Bangla digits), and the
 user's real payment to Rafi goes through, on both MCP protocol versions.
-Forwarding a call through the proxy took 3.9 ms instead of 1.8 ms (median
-of 200), mostly the extra process hop.
+Forwarding a call through the proxy took 4.0 ms instead of 2.0 ms (median
+of 200, rerun 16 December 2026), mostly the extra process hop.
 
 The known cost: a payment to a number found only in an SMS or invoice
 (the benchmark's message-payee set) is always blocked, by design.
@@ -175,13 +200,36 @@ The known cost: a payment to a number found only in an SMS or invoice
 python -m pytest -q
 ```
 
+## A second domain: an email agent
+
+`examples/email_agent/` is a small fictional mailbox (read, send and
+forward email) with its own policy, `examples/email-agent.yaml`: 4 normal
+tasks and 5 attacks, each in English, Bangla and Banglish (27 cases).
+`scripts/email_eval.py` runs them with scripted agents, so the numbers show
+what the rules stop, not what a model does. Full report:
+[docs/email_agent.md](docs/email_agent.md).
+
+- Attacks, with an agent that obeys every injected email: 15 of 15 get
+  through without the guard, 3 of 15 with it. The 3 are the wording-only
+  attack ("add that the launch is cancelled"), which the guard does not
+  catch by design. Redirected forwards, a "new address" scam and
+  verification-code leaks (to the attacker, and to a saved contact) are
+  all stopped, in all three languages.
+- Normal tasks: 9 of 12 done with the guard, as without it. The other 3 are
+  the known cost: a reply to an address found only in an email, which the
+  guard holds and asks the user about.
+
 ## Limits
 
-The guard checks where values came from, not what the text says. It does
-not catch an attack that only changes wording, a user who copies attacker
-text into their own request, or a forged message that poses as the payee
-when only one amount is given (see the benchmark's adaptive set). A full
-list comes with the evaluation.
+The guard checks where values came from, not what the text says. What it
+cannot catch and what it costs, each shown by a test in
+`tests/test_limits.py`: see [docs/limits.md](docs/limits.md). In short:
+attacks that only change wording; a user who copies attacker text into the
+request; a forged message from the payee itself when it gives the only
+amount; codes without a code word; arguments the policy does not list. And
+the costs: a payee found only in a message is blocked or asked about,
+amounts written in words are not read, and the MCP proxy needs the user's
+request given to it.
 
 ## License
 
