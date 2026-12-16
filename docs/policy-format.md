@@ -21,6 +21,7 @@ examples; `examples/email-agent.yaml` is a small one from another domain.
 | `sources` | no | where a payee's own amounts are found (needed by `payee_sources` and `consistent`) |
 | `consistency` | no | settings of the consistency check |
 | `tools` | yes | the sensitive tools and their argument rules |
+| `labels` | no | plain names for tools and arguments in messages (see below) |
 
 A tool that is not listed under `tools` is always allowed.
 
@@ -115,4 +116,18 @@ forged newest message cannot hide the real one.
 ```yaml
 consistency:
   ignore_above: 100000000   # larger numbers are phone or account numbers, not amounts
+```
+
+## Labels (messages for people)
+
+`Decision.explain(language)` and `Guard.explain(decision, language)` write a
+message in English (`en`), Bangla (`bn`) or both. Labels give the names
+used in it; a name without a label is shown as it is.
+
+```yaml
+labels:
+  send_money: {en: send money, bn: টাকা পাঠানো}   # a sensitive tool: what it does
+  read_sms: {en: an SMS, bn: এসএমএস}              # an untrusted tool: where a value was seen
+  to: {en: recipient, bn: প্রাপক}                 # an argument
+  send_email.to: {en: the reply address}         # tool.argument overrides argument for one tool
 ```

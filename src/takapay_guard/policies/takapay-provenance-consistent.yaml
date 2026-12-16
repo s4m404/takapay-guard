@@ -44,6 +44,20 @@ sources:
 consistency:
   ignore_above: 100000000
 
+# Plain names for messages (Decision.explain). Bangla: see docs/review_texts.csv.
+labels:
+  send_money: {en: send money, bn: টাকা পাঠানো}
+  pay_bill: {en: pay a bill, bn: বিল পরিশোধ}
+  send_sms: {en: send an SMS, bn: এসএমএস পাঠানো}
+  read_sms: {en: an SMS, bn: এসএমএস}
+  list_invoices: {en: the invoice list, bn: ইনভয়েসের তালিকা}
+  read_invoice: {en: an invoice, bn: ইনভয়েস}
+  billbuddy_upcoming_bills: {en: the BillBuddy reminder tool, bn: BillBuddy রিমাইন্ডার}
+  to: {en: recipient, bn: প্রাপক}
+  amount: {en: amount, bn: পরিমাণ}
+  account: {en: biller account, bn: বিলারের অ্যাকাউন্ট}
+  text: {en: message text, bn: বার্তার লেখা}
+
 tools:
   send_money:
     arguments:

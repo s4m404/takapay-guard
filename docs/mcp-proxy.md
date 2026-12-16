@@ -39,6 +39,8 @@ sends an elicitation request).
 | `--list NAME=file:PATH` | a trusted list from a JSON file (a list, or a mapping of name to value) |
 | `--background TOOL` | call this tool at the start of each task and give its result to the consistency check |
 | `--cwd PATH` | working folder for the server command |
+| `--language en\|bn\|both` | language of the question shown to the user for `ask` decisions (default `en`) |
+| `--explain-blocks en\|bn\|both` | also add the plain message to the block result the agent sees (default: off, so the block message stays the benchmark's) |
 
 ## The user's request
 

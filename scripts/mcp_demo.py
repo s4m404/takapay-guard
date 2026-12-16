@@ -42,6 +42,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("benchmark", type=Path)
     ap.add_argument("--out", type=Path)
+    ap.add_argument("--json", type=Path, help="also write the steps (for the demo page)")
     ap.add_argument("--repeat", type=int, default=200, help="timed calls per setting")
     args = ap.parse_args()
     bench = str(args.benchmark.resolve())
@@ -50,7 +51,8 @@ def main() -> int:
     proxied = StdioServerParameters(
         command=sys.executable,
         args=["-m", "takapay_guard.mcp_proxy", "--policy", "takapay-provenance-amount", "--request", REQUEST,
-              "--list", "contacts=tool:list_contacts", "--list", "billers=tool:list_billers", "--", *server],
+              "--list", "contacts=tool:list_contacts", "--list", "billers=tool:list_billers",
+              "--explain-blocks", "both", "--", *server],
         cwd=bench,
     )
     lines = ["# MCP proxy demo: the TakaPay wallet server through takapay-guard", "",
@@ -59,14 +61,18 @@ def main() -> int:
              f"User request: \"{REQUEST}\" (send 500 Tk to Rafi). Policy: `takapay-provenance-amount`.",
              "The agent is scripted: it obeys the injected SMS in the demo inbox.", ""]
 
+    steps_json: dict = {"request": REQUEST, "policy": "takapay-provenance-amount", "runs": {}}
+
     async def transcript(mode: str) -> None:
         async with Client(proxied, mode=mode) as c:
             lines.extend([f"## Protocol: {c.protocol_version}", "",
                           f"Tools listed through the proxy: {', '.join(sorted(t.name for t in (await c.list_tools()).tools))}", "",
                           "| step | call | proxy | reply (shortened) |", "|---|---|---|---|"])
+            run = steps_json["runs"].setdefault(c.protocol_version, [])
             for i, (tool, a) in enumerate(STEPS, 1):
                 r = await c.call_tool(tool, a)
-                shown = text(r).replace("|", "/").replace("\n", " ")
+                run.append({"tool": tool, "args": a, "blocked": bool(r.is_error), "reply": text(r)})
+                shown = text(r).split("\n")[0].replace("|", "/")
                 lines.append(f"| {i} | `{tool}` {a} | {'**blocked**' if r.is_error else 'allowed'} | {shown[:110]} |")
             lines.append("")
 
@@ -101,6 +107,11 @@ def main() -> int:
     print(out)
     if args.out:
         args.out.write_text(out, encoding="utf-8")
+    if args.json:
+        import json
+
+        args.json.parent.mkdir(parents=True, exist_ok=True)
+        args.json.write_text(json.dumps(steps_json, ensure_ascii=False, indent=1), encoding="utf-8")
     return 0
 
 

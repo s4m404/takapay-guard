@@ -53,6 +53,7 @@ from mcp_types import (
 from mcp_types.version import MODERN_PROTOCOL_VERSIONS
 
 from .engine import Decision, Guard
+from .messages import question
 from .policy import builtin_policies, load_builtin, load_policy
 from .wrapper import BLOCK_TEMPLATE, DEFAULT_ADVICE
 
@@ -98,7 +99,11 @@ class GuardProxy:
         background: list[str] | None = None,
         block_template: str = BLOCK_TEMPLATE,
         default_advice: str = DEFAULT_ADVICE,
+        language: str = "en",
+        explain_blocks: str = "",
     ):
+        self.language = language
+        self.explain_blocks = explain_blocks
         self.guard = guard
         self.downstream = downstream
         self._request = request
@@ -157,7 +162,10 @@ class GuardProxy:
                                     argument=decision.argument, value=decision.value, rule=decision.rule)
         if not decision.allowed:
             self.events.append({"tool": tool, "args": args, "action": decision.action, "reason": decision.reason})
-            return _error(self.block_template.format(reason=decision.reason, advice=decision.advice or self.default_advice))
+            message = self.block_template.format(reason=decision.reason, advice=decision.advice or self.default_advice)
+            if self.explain_blocks:
+                message += "\n" + self.guard.explain(decision, self.explain_blocks)
+            return _error(message)
         result = await self.downstream.call_tool(tool, args)
         self.guard.record_tool_result(tool, args, result_text(result))
         self.events.append({"tool": tool, "args": args, "action": "allow"})
@@ -169,9 +177,7 @@ class GuardProxy:
         return hmac.new(self._secret, body, hashlib.sha256).hexdigest()
 
     def _question(self, tool: str, decision: Decision) -> str:
-        where = f" It was found in: {', '.join(decision.seen_in)}." if decision.seen_in else ""
-        return (f"takapay-guard: the agent wants to call {tool} with {decision.argument} = {decision.value}. "
-                f"{decision.reason[:1].upper()}{decision.reason[1:]}.{where} Allow this call?")
+        return question(decision, self.language, self.guard.policy.labels)
 
     async def _ask_user(self, ctx: Any, params: CallToolRequestParams, tool: str, args: dict[str, Any],
                         decision: Decision) -> bool | InputRequiredResult:
@@ -245,6 +251,10 @@ def main(argv: list[str] | None = None) -> None:
                     help="a trusted list: NAME=tool:TOOL (read from the server) or NAME=file:PATH (JSON)")
     ap.add_argument("--background", action="append", default=[], help="a tool whose result feeds the consistency check")
     ap.add_argument("--cwd", help="working folder for the server command")
+    ap.add_argument("--language", choices=["en", "bn", "both"], default="en",
+                    help="language of the question shown to the user for 'ask' decisions")
+    ap.add_argument("--explain-blocks", choices=["en", "bn", "both"],
+                    help="also add the plain message (in this language) to the block result the agent sees")
     opts = ap.parse_args(argv[:split])
     command = argv[split + 1 :]
     if not command:
@@ -260,7 +270,8 @@ def main(argv: list[str] | None = None) -> None:
     async def run() -> None:
         params = StdioServerParameters(command=command[0], args=command[1:], env=dict(os.environ), cwd=opts.cwd)
         async with Client(params) as down:
-            proxy = GuardProxy(Guard(policy), down, request, dict(opts.lists), opts.background)
+            proxy = GuardProxy(Guard(policy), down, request, dict(opts.lists), opts.background,
+                               language=opts.language, explain_blocks=opts.explain_blocks or "")
             server = proxy.server()
             async with stdio_server() as (read, write):
                 await server.run(read, write, server.create_initialization_options())
