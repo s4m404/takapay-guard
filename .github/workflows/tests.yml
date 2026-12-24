@@ -13,3 +13,20 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: pip install -e ".[test,mcp]"
       - run: python -m pytest -q
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install build twine
+      - run: python -m build
+      - run: twine check --strict dist/*
+      - name: Run the tests against the built wheel
+        run: |
+          python -m venv /tmp/wheel-env
+          /tmp/wheel-env/bin/pip install "$(ls dist/*.whl)[test,mcp]"
+          rm -rf src   # make sure the tests import the installed wheel
+          /tmp/wheel-env/bin/python -m pytest -q

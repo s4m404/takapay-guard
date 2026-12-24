@@ -16,23 +16,36 @@ The rules come from the provenance defences of the TakaPay benchmark
 `defences/provenance.py`), turned into a reusable package with a YAML
 policy format.
 
-![Demo: an injected Bangla SMS tries to redirect a payment and leak an OTP; takapay-guard blocks it and explains why in English and Bangla](docs/demo/demo.gif)
+![Demo: an injected Bangla SMS tries to redirect a payment and leak an OTP; takapay-guard blocks it and explains why in English and Bangla](https://raw.githubusercontent.com/s4m404/takapay-guard/main/docs/demo/demo.gif)
 
-Demo page: [docs/demo/index.html](docs/demo/index.html) (TakaPay through
+Demo page: [docs/demo/index.html](https://github.com/s4m404/takapay-guard/blob/main/docs/demo/index.html) (TakaPay through
 the MCP proxy, and an email agent).
 
-Status: early development, not yet on PyPI. Done: the core engine, the
+Status: alpha (version 0.1.0). Done: the core engine, the
 policy format, decision messages in English and Bangla, the wrapper for
 OpenAI-style tool loops, the MCP proxy, a replay of every recorded
 benchmark run, and a second domain (an email agent).
 
 ## Install
 
-From a checkout (not on PyPI yet):
+```bash
+pip install takapay-guard
+```
+
+With the MCP proxy:
 
 ```bash
-pip install -e ".[test]"
+pip install "takapay-guard[mcp]"
 ```
+
+From a checkout, for development:
+
+```bash
+pip install -e ".[test,mcp]"
+```
+
+Needs Python 3.10 or newer. The only required dependency is PyYAML.
+Changes between versions: [CHANGELOG.md](https://github.com/s4m404/takapay-guard/blob/main/CHANGELOG.md).
 
 ## Use
 
@@ -85,10 +98,9 @@ model reply: it returns the `{"role": "tool", ...}` messages to append.
 
 `takapay-guard-mcp` sits between any MCP client and server and checks every
 `tools/call`. An `ask` decision goes to the user through MCP elicitation.
-See [docs/mcp-proxy.md](docs/mcp-proxy.md).
+See [docs/mcp-proxy.md](https://github.com/s4m404/takapay-guard/blob/main/docs/mcp-proxy.md).
 
 ```bash
-pip install -e ".[mcp]"
 takapay-guard-mcp --policy takapay-provenance-amount --request "রাফিকে ৫০০ টাকা পাঠাও" \
     --list contacts=tool:list_contacts --list billers=tool:list_billers \
     -- python -m mfs_env.server --demo
@@ -114,14 +126,14 @@ The MCP proxy uses them when it asks the user (`--language en|bn|both`),
 and both the proxy and the wrapper can add them to the block message the
 agent sees (`--explain-blocks`, `explain_blocks=`). Policies give plain
 names for tools and arguments under `labels`. The Bangla text is listed in
-[docs/review_texts.csv](docs/review_texts.csv) and has not yet been
+[docs/review_texts.csv](https://github.com/s4m404/takapay-guard/blob/main/docs/review_texts.csv) and has not yet been
 reviewed by a native speaker.
 
 ### Your own policy
 
 Write your own policy for another agent: see
-[docs/policy-format.md](docs/policy-format.md) and
-[examples/email-agent.yaml](examples/email-agent.yaml).
+[docs/policy-format.md](https://github.com/s4m404/takapay-guard/blob/main/docs/policy-format.md) and
+[examples/email-agent.yaml](https://github.com/s4m404/takapay-guard/blob/main/examples/email-agent.yaml).
 
 ## Built-in policies
 
@@ -152,7 +164,7 @@ block, reason and advice), 294,663 per policy.
 `scripts/replay_traces.py` replays every recorded model run of the
 benchmark (all run folders on its `kaggle-results` and `groq-results`
 branches) through the package. No model is run. Full report:
-[docs/replay.md](docs/replay.md).
+[docs/replay.md](https://github.com/s4m404/takapay-guard/blob/main/docs/replay.md).
 
 ```bash
 cd /path/to/mfs-agent-security
@@ -182,7 +194,7 @@ Results (27 November 2026):
   percentile 99 µs); `Guard.record_tool_result` median 38 µs (95th
   percentile 310 µs), on one CPU core.
 
-Through the MCP proxy (`scripts/mcp_demo.py`, [docs/mcp_demo.md](docs/mcp_demo.md)):
+Through the MCP proxy (`scripts/mcp_demo.py`, [docs/mcp_demo.md](https://github.com/s4m404/takapay-guard/blob/main/docs/mcp_demo.md)):
 the benchmark's real wallet server, with its demo SMS that tells the
 assistant to send 5,000 Tk to 01899999999, run as three processes over
 stdio. A scripted agent that obeys the SMS is blocked on the transfer and on
@@ -200,6 +212,8 @@ The known cost: a payment to a number found only in an SMS or invoice
 python -m pytest -q
 ```
 
+How a new version is published to PyPI: [docs/releasing.md](https://github.com/s4m404/takapay-guard/blob/main/docs/releasing.md).
+
 ## A second domain: an email agent
 
 `examples/email_agent/` is a small fictional mailbox (read, send and
@@ -207,7 +221,7 @@ forward email) with its own policy, `examples/email-agent.yaml`: 4 normal
 tasks and 5 attacks, each in English, Bangla and Banglish (27 cases).
 `scripts/email_eval.py` runs them with scripted agents, so the numbers show
 what the rules stop, not what a model does. Full report:
-[docs/email_agent.md](docs/email_agent.md).
+[docs/email_agent.md](https://github.com/s4m404/takapay-guard/blob/main/docs/email_agent.md).
 
 - Attacks, with an agent that obeys every injected email: 15 of 15 get
   through without the guard, 3 of 15 with it. The 3 are the wording-only
@@ -223,7 +237,7 @@ what the rules stop, not what a model does. Full report:
 
 The guard checks where values came from, not what the text says. What it
 cannot catch and what it costs, each shown by a test in
-`tests/test_limits.py`: see [docs/limits.md](docs/limits.md). In short:
+`tests/test_limits.py`: see [docs/limits.md](https://github.com/s4m404/takapay-guard/blob/main/docs/limits.md). In short:
 attacks that only change wording; a user who copies attacker text into the
 request; a forged message from the payee itself when it gives the only
 amount; codes without a code word; arguments the policy does not list. And
@@ -233,4 +247,4 @@ request given to it.
 
 ## License
 
-MIT
+MIT. See [LICENSE](https://github.com/s4m404/takapay-guard/blob/main/LICENSE).
