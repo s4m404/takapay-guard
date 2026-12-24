@@ -3,7 +3,7 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "takapay-guard"
+name = "agent-provenance"
 dynamic = ["version"]
 description = "Rule-based provenance checks for tool-using AI agents: block sensitive tool calls whose arguments come only from untrusted text."
 readme = "README.md"
@@ -36,7 +36,7 @@ test = ["pytest>=8"]
 mcp = ["mcp>=2.2,<3"]
 
 [project.scripts]
-takapay-guard-mcp = "takapay_guard.mcp_proxy:main"
+agent-provenance-mcp = "agent_provenance.mcp_proxy:main"
 
 [project.urls]
 Homepage = "https://github.com/s4m404/takapay-guard"
@@ -45,13 +45,13 @@ Issues = "https://github.com/s4m404/takapay-guard/issues"
 Changelog = "https://github.com/s4m404/takapay-guard/blob/main/CHANGELOG.md"
 
 [tool.setuptools.dynamic]
-version = { attr = "takapay_guard.__version__" }
+version = { attr = "agent_provenance.__version__" }
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-takapay_guard = ["policies/*.yaml", "py.typed"]
+agent_provenance = ["policies/*.yaml", "py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

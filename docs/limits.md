@@ -1,6 +1,6 @@
 # Limits
 
-takapay-guard checks where each sensitive argument came from. It does not
+agent-provenance checks where each sensitive argument came from. It does not
 read or understand text. That makes it small, fast and the same in every
 language, and it also sets what it cannot do. Each item below is shown by a
 test in `tests/test_limits.py`.

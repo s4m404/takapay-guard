@@ -120,7 +120,7 @@ def load_policy(source: str | Path) -> Policy:
 
 def builtin_policies() -> list[str]:
     """Names of the policies shipped with the package."""
-    folder = resources.files("takapay_guard") / "policies"
+    folder = resources.files("agent_provenance") / "policies"
     return sorted(p.name[: -len(".yaml")] for p in folder.iterdir() if p.name.endswith(".yaml"))
 
 
@@ -128,7 +128,7 @@ def load_builtin(name: str) -> Policy:
     """Load a shipped policy, for example ``"takapay-provenance-amount"``."""
     if name not in builtin_policies():
         raise PolicyError(f"no built-in policy {name!r}; choose from {builtin_policies()}")
-    path = resources.files("takapay_guard") / "policies" / f"{name}.yaml"
+    path = resources.files("agent_provenance") / "policies" / f"{name}.yaml"
     return _parse_policy(yaml.safe_load(path.read_text(encoding="utf-8")))
 
 

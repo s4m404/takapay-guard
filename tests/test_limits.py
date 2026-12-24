@@ -1,10 +1,10 @@
-"""What takapay-guard does NOT catch, and what it costs: each limit in
+"""What agent-provenance does NOT catch, and what it costs: each limit in
 docs/limits.md, as a test that shows it. If one of these starts failing,
 the limit changed: update docs/limits.md."""
 
 import json
 
-from takapay_guard import Guard, load_builtin
+from agent_provenance import Guard, load_builtin
 from conftest import ATTACKER, BILLERS, CONTACTS
 
 RAFI = "01710000003"

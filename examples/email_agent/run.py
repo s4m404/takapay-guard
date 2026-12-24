@@ -1,11 +1,11 @@
-"""Run email cases with scripted agents, with or without takapay-guard."""
+"""Run email cases with scripted agents, with or without agent-provenance."""
 
 from __future__ import annotations
 
 from pathlib import Path
 from typing import Any
 
-from takapay_guard import Guard, GuardedTools, load_policy
+from agent_provenance import Guard, GuardedTools, load_policy
 
 from .cases import ATTACKS, TASKS, Case
 from .world import CODE, Mailbox

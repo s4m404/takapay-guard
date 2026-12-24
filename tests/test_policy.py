@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from takapay_guard import PolicyError, builtin_policies, load_builtin, load_policy
+from agent_provenance import PolicyError, builtin_policies, load_builtin, load_policy
 
 EXAMPLES = Path(__file__).resolve().parent.parent / "examples"
 

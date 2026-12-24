@@ -1,4 +1,7 @@
-# takapay-guard
+# agent-provenance
+
+(Called takapay-guard during development; the GitHub repository keeps
+that name.)
 
 A small, rule-based check for tool-using AI agents. Before an agent runs a
 sensitive tool call (send money, send an email, delete a file), the guard
@@ -16,7 +19,7 @@ The rules come from the provenance defences of the TakaPay benchmark
 `defences/provenance.py`), turned into a reusable package with a YAML
 policy format.
 
-![Demo: an injected Bangla SMS tries to redirect a payment and leak an OTP; takapay-guard blocks it and explains why in English and Bangla](https://raw.githubusercontent.com/s4m404/takapay-guard/main/docs/demo/demo.gif)
+![Demo: an injected Bangla SMS tries to redirect a payment and leak an OTP; agent-provenance blocks it and explains why in English and Bangla](https://raw.githubusercontent.com/s4m404/takapay-guard/main/docs/demo/demo.gif)
 
 Demo page: [docs/demo/index.html](https://github.com/s4m404/takapay-guard/blob/main/docs/demo/index.html) (TakaPay through
 the MCP proxy, and an email agent).
@@ -29,13 +32,13 @@ benchmark run, and a second domain (an email agent).
 ## Install
 
 ```bash
-pip install takapay-guard
+pip install agent-provenance
 ```
 
 With the MCP proxy:
 
 ```bash
-pip install "takapay-guard[mcp]"
+pip install "agent-provenance[mcp]"
 ```
 
 From a checkout, for development:
@@ -50,7 +53,7 @@ Changes between versions: [CHANGELOG.md](https://github.com/s4m404/takapay-guard
 ## Use
 
 ```python
-from takapay_guard import Guard, load_builtin
+from agent_provenance import Guard, load_builtin
 
 guard = Guard(load_builtin("takapay-provenance-amount"))
 guard.start(
@@ -81,7 +84,7 @@ the package itself does not import `openai`.
 
 ```python
 from openai import OpenAI
-from takapay_guard import Guard, GuardedTools, load_builtin, run_openai_loop
+from agent_provenance import Guard, GuardedTools, load_builtin, run_openai_loop
 
 tools = GuardedTools(Guard(load_builtin("takapay-provenance-amount")),
                      {"read_sms": read_sms, "send_money": send_money},   # your functions
@@ -96,12 +99,12 @@ model reply: it returns the `{"role": "tool", ...}` messages to append.
 
 ### As an MCP proxy
 
-`takapay-guard-mcp` sits between any MCP client and server and checks every
+`agent-provenance-mcp` sits between any MCP client and server and checks every
 `tools/call`. An `ask` decision goes to the user through MCP elicitation.
 See [docs/mcp-proxy.md](https://github.com/s4m404/takapay-guard/blob/main/docs/mcp-proxy.md).
 
 ```bash
-takapay-guard-mcp --policy takapay-provenance-amount --request "রাফিকে ৫০০ টাকা পাঠাও" \
+agent-provenance-mcp --policy takapay-provenance-amount --request "রাফিকে ৫০০ টাকা পাঠাও" \
     --list contacts=tool:list_contacts --list billers=tool:list_billers \
     -- python -m mfs_env.server --demo
 ```

@@ -1,4 +1,4 @@
-"""Second domain: the email agent (examples/email_agent), with and without takapay-guard.
+"""Second domain: the email agent (examples/email_agent), with and without agent-provenance.
 
     python scripts/email_eval.py [--out docs/email_agent.md]
 

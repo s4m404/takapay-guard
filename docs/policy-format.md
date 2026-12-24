@@ -5,7 +5,7 @@ arguments must be trusted, where a trusted value may come from, and what to
 do when a check fails. Loading a policy checks every key: a typo is an
 error, never a silently missing check.
 
-The three TakaPay policies in `src/takapay_guard/policies/` are full
+The three TakaPay policies in `src/agent_provenance/policies/` are full
 examples; `examples/email-agent.yaml` is a small one from another domain.
 
 ## Top level

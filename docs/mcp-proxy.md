@@ -1,12 +1,12 @@
 # MCP proxy
 
-`takapay-guard-mcp` sits between an MCP client and an MCP server. The
+`agent-provenance-mcp` sits between an MCP client and an MCP server. The
 client starts the proxy instead of the server; the proxy starts the real
-server and checks every `tools/call` with a takapay-guard policy.
+server and checks every `tools/call` with an agent-provenance policy.
 
 ```bash
 pip install -e ".[mcp]"
-takapay-guard-mcp --policy takapay-provenance-amount \
+agent-provenance-mcp --policy takapay-provenance-amount \
     --request "রাফিকে ৫০০ টাকা পাঠাও" \
     --list contacts=tool:list_contacts --list billers=tool:list_billers \
     -- python -m mfs_env.server --demo
@@ -59,7 +59,7 @@ For example, in a `mcpServers` config:
 {
   "mcpServers": {
     "takapay-wallet": {
-      "command": "takapay-guard-mcp",
+      "command": "agent-provenance-mcp",
       "args": ["--policy", "takapay-provenance-amount", "--request-file", "/home/me/task.txt",
                "--list", "contacts=tool:list_contacts", "--list", "billers=tool:list_billers",
                "--", "python", "-m", "mfs_env.server", "--demo"]

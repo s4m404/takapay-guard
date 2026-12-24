@@ -17,8 +17,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT))
 
-from takapay_guard import builtin_policies, load_builtin, load_policy  # noqa: E402
-from takapay_guard.messages import bangla_templates  # noqa: E402
+from agent_provenance import builtin_policies, load_builtin, load_policy  # noqa: E402
+from agent_provenance.messages import bangla_templates  # noqa: E402
 
 CSV = ROOT / "docs" / "review_texts.csv"
 FIELDS = ["id", "where", "text", "natural", "notes"]

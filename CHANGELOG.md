@@ -6,7 +6,8 @@ All notable changes to this package. Versions follow
 
 ## 0.1.0
 
-First release.
+First release, as `agent-provenance` (called takapay-guard during
+development).
 
 ### Added
 
@@ -25,7 +26,7 @@ First release.
   `takapay-provenance-consistent`.
 - `GuardedTools` and `run_openai_loop`: a wrapper for OpenAI-compatible
   tool-calling loops (no `openai` dependency).
-- `takapay-guard-mcp`: an MCP proxy that checks every `tools/call`
+- `agent-provenance-mcp`: an MCP proxy that checks every `tools/call`
   between a client and a server and asks the user through MCP elicitation
   (both the 2025-11-25 and 2026-07-28 protocol versions). Install with
   the `mcp` extra.

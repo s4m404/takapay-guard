@@ -1,7 +1,7 @@
 """An MCP proxy: sits between any MCP client and any MCP server and checks
 every ``tools/call`` request with a :class:`Guard`.
 
-    takapay-guard-mcp --policy takapay-provenance-amount \\
+    agent-provenance-mcp --policy takapay-provenance-amount \\
         --request-file ~/current_task.txt \\
         --list contacts=tool:list_contacts --list billers=tool:list_billers \\
         -- python -m mfs_env.server --demo
@@ -20,7 +20,7 @@ it with ``--request`` or ``--request-file`` (the file is read again on every
 call; when its text changes, a new task starts). Without it, only the
 trusted lists count, which is stricter, never looser.
 
-Needs the ``mcp`` package: ``pip install "takapay-guard[mcp]"``.
+Needs the ``mcp`` package: ``pip install "agent-provenance[mcp]"``.
 """
 
 from __future__ import annotations
@@ -57,7 +57,7 @@ from .messages import question
 from .policy import builtin_policies, load_builtin, load_policy
 from .wrapper import BLOCK_TEMPLATE, DEFAULT_ADVICE
 
-APPROVAL_KEY = "takapay_guard_approval"
+APPROVAL_KEY = "agent_provenance_approval"
 APPROVAL_SCHEMA = {
     "type": "object",
     "properties": {"approve": {"type": "boolean", "title": "Allow this call?"}},
@@ -208,7 +208,7 @@ class GuardProxy:
     def server(self) -> Server:
         info = self.downstream.server_info
         return Server(
-            f"takapay-guard ({info.name})" if info else "takapay-guard",
+            f"agent-provenance ({info.name})" if info else "agent-provenance",
             instructions=self.downstream.instructions,
             on_list_tools=self.list_tools,
             on_call_tool=self.call_tool,
@@ -238,11 +238,11 @@ def _parse_list(spec: str) -> tuple[str, Any]:
 def main(argv: list[str] | None = None) -> None:
     argv = list(sys.argv[1:] if argv is None else argv)
     if "--" not in argv:
-        print("usage: takapay-guard-mcp [options] -- COMMAND [ARGS...]  (see --help)", file=sys.stderr)
+        print("usage: agent-provenance-mcp [options] -- COMMAND [ARGS...]  (see --help)", file=sys.stderr)
         if "-h" not in argv and "--help" not in argv:
             raise SystemExit(2)
     split = argv.index("--") if "--" in argv else len(argv)
-    ap = argparse.ArgumentParser(prog="takapay-guard-mcp", description="Check MCP tool calls with a takapay-guard policy.")
+    ap = argparse.ArgumentParser(prog="agent-provenance-mcp", description="Check MCP tool calls with an agent-provenance policy.")
     ap.add_argument("--policy", required=True, help=f"a YAML file or a built-in policy: {', '.join(builtin_policies())}")
     req = ap.add_mutually_exclusive_group()
     req.add_argument("--request", default="", help="the user's request (trusted)")

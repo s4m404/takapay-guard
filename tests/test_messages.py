@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from takapay_guard import Decision, Guard, PolicyError, load_builtin, load_policy
-from takapay_guard.messages import bangla_templates, explain, question
+from agent_provenance import Decision, Guard, PolicyError, load_builtin, load_policy
+from agent_provenance.messages import bangla_templates, explain, question
 from conftest import ATTACKER
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -99,7 +99,7 @@ def test_review_file_lists_every_bangla_sentence():
 
 
 def test_wrapper_can_add_the_message_to_the_block_text():
-    from takapay_guard import GuardedTools
+    from agent_provenance import GuardedTools
     from conftest import BILLERS, CONTACTS
 
     tools = GuardedTools(Guard(load_builtin("takapay-provenance")), {}, explain_blocks="bn")

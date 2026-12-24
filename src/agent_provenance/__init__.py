@@ -1,4 +1,4 @@
-"""takapay-guard: check where a tool-using agent's sensitive arguments came from.
+"""agent-provenance: check where a tool-using agent's sensitive arguments came from.
 
 Before an agent runs a sensitive tool call (send money, send email, delete a
 file), the guard checks each important argument: a payee, amount, address or

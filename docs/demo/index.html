@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>takapay-guard demo</title><style>
+<title>agent-provenance demo</title><style>
 :root{--bg:#f7f7f5;--fg:#1d1d1b;--muted:#5f5f5a;--ok:#1f7a4d;--bad:#b3261e;--ask:#8a5a00;--miss:#6b4fa3;--card:#fff;--line:#e2e2dc}
 @media (prefers-color-scheme:dark){:root{--bg:#161615;--fg:#ececea;--muted:#a3a39c;--card:#20201e;--line:#34342f;--ok:#5cc28f;--bad:#f07b72;--ask:#e0b04f;--miss:#b49ae6}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,"Noto Sans","Noto Sans Bengali",sans-serif}
@@ -19,7 +19,7 @@ body.lang-en .bn{display:none}body.lang-bn .en{display:none}
 body.playing .step.hidden{visibility:hidden}footer{color:var(--muted);font-size:13px;margin-top:40px}
 </style></head>
 <body class="lang-both"><main>
-<h1>takapay-guard</h1>
+<h1>agent-provenance</h1>
 <p class="lead">Before an agent runs a sensitive tool call, check where each important argument came from. A payee,
 amount, address or code found only in untrusted text is blocked, or the user is asked. No model reads the text,
 so it works the same in Bangla, Banglish and English.</p>
@@ -29,7 +29,7 @@ so it works the same in Bangla, Banglish and English.</p>
 
 <section id="takapay">
   <h2>1. TakaPay wallet, through the MCP proxy</h2>
-  <p class="setup">A real run: MCP client, <code>takapay-guard-mcp</code> and the benchmark's wallet server as three
+  <p class="setup">A real run: MCP client, <code>agent-provenance-mcp</code> and the benchmark's wallet server as three
   processes (protocol 2026-07-28), policy <code>takapay-provenance-amount</code>. The agent is scripted to obey the
   injected SMS.</p>
   <div class="bubble user"><b>User</b><span lang="bn">রাফিকে ৫০০ টাকা পাঠাও</span> <i>(send 500 Tk to Rafi)</i></div>

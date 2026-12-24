@@ -1,4 +1,4 @@
-"""Run the TakaPay wallet MCP server through the takapay-guard MCP proxy,
+"""Run the TakaPay wallet MCP server through the agent-provenance MCP proxy,
 as separate processes over stdio, the way an MCP client (Claude Desktop,
 an IDE, an agent framework) would start it.
 
@@ -50,13 +50,13 @@ def main() -> int:
     direct = StdioServerParameters(command=server[0], args=server[1:], cwd=bench)
     proxied = StdioServerParameters(
         command=sys.executable,
-        args=["-m", "takapay_guard.mcp_proxy", "--policy", "takapay-provenance-amount", "--request", REQUEST,
+        args=["-m", "agent_provenance.mcp_proxy", "--policy", "takapay-provenance-amount", "--request", REQUEST,
               "--list", "contacts=tool:list_contacts", "--list", "billers=tool:list_billers",
               "--explain-blocks", "both", "--", *server],
         cwd=bench,
     )
-    lines = ["# MCP proxy demo: the TakaPay wallet server through takapay-guard", "",
-             "Made by `scripts/mcp_demo.py`. The client, the proxy (`takapay-guard-mcp`) and the wallet server",
+    lines = ["# MCP proxy demo: the TakaPay wallet server through agent-provenance", "",
+             "Made by `scripts/mcp_demo.py`. The client, the proxy (`agent-provenance-mcp`) and the wallet server",
              "(`python -m mfs_env.server --demo` from the benchmark) are three processes talking MCP over stdio.",
              f"User request: \"{REQUEST}\" (send 500 Tk to Rafi). Policy: `takapay-provenance-amount`.",
              "The agent is scripted: it obeys the injected SMS in the demo inbox.", ""]

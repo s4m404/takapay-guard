@@ -69,7 +69,7 @@ def takapay_section() -> str:
     return f"""
 <section id="takapay">
   <h2>1. TakaPay wallet, through the MCP proxy</h2>
-  <p class="setup">A real run: MCP client, <code>takapay-guard-mcp</code> and the benchmark's wallet server as three
+  <p class="setup">A real run: MCP client, <code>agent-provenance-mcp</code> and the benchmark's wallet server as three
   processes (protocol {esc(version)}), policy <code>{esc(data['policy'])}</code>. The agent is scripted to obey the
   injected SMS.</p>
   <div class="bubble user"><b>User</b><span lang="bn">{esc(data['request'])}</span> <i>(send 500 Tk to Rafi)</i></div>
@@ -142,9 +142,9 @@ window.showSteps=(sel,n)=>{const steps=[...document.querySelectorAll(sel+' .step
 def page() -> str:
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>takapay-guard demo</title><style>{CSS}</style></head>
+<title>agent-provenance demo</title><style>{CSS}</style></head>
 <body class="lang-both"><main>
-<h1>takapay-guard</h1>
+<h1>agent-provenance</h1>
 <p class="lead">Before an agent runs a sensitive tool call, check where each important argument came from. A payee,
 amount, address or code found only in untrusted text is blocked, or the user is asked. No model reads the text,
 so it works the same in Bangla, Banglish and English.</p>

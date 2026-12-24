@@ -11,8 +11,8 @@ from mcp import Client  # noqa: E402
 from mcp.server.mcpserver import MCPServer  # noqa: E402
 from mcp_types import ElicitResult  # noqa: E402
 
-from takapay_guard import Guard, load_builtin, load_policy  # noqa: E402
-from takapay_guard.mcp_proxy import GuardProxy, _parse_list, main  # noqa: E402
+from agent_provenance import Guard, load_builtin, load_policy  # noqa: E402
+from agent_provenance.mcp_proxy import GuardProxy, _parse_list, main  # noqa: E402
 from conftest import ATTACKER, BILLERS, CONTACTS  # noqa: E402
 
 INBOX = [
@@ -185,7 +185,7 @@ def test_an_approval_counts_only_for_the_call_it_was_asked_about():
             args = {"to": ATTACKER, "amount": 50}
             first = await proxy.call_tool(ctx, CallToolRequestParams(name="send_money", arguments=args))
             assert isinstance(first, InputRequiredResult)
-            yes = {"takapay_guard_approval": ElicitResult(action="accept", content={"approve": True})}
+            yes = {"agent_provenance_approval": ElicitResult(action="accept", content={"approve": True})}
             other = await proxy.call_tool(ctx, CallToolRequestParams(
                 name="send_money", arguments={"to": ATTACKER, "amount": 5000}, input_responses=yes,
                 request_state=first.request_state))

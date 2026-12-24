@@ -2,7 +2,7 @@
 import re
 from pathlib import Path
 
-import takapay_guard
+import agent_provenance
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -11,7 +11,7 @@ def test_changelog_top_entry_is_the_package_version():
     changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     top = re.search(r"^## (\S+)", changelog, re.M)
     assert top is not None
-    assert top.group(1) == takapay_guard.__version__
+    assert top.group(1) == agent_provenance.__version__
 
 
 def test_version_is_single_sourced():
@@ -20,6 +20,6 @@ def test_version_is_single_sourced():
         return
     text = pyproject.read_text(encoding="utf-8")
     assert 'dynamic = ["version"]' in text
-    assert 'attr = "takapay_guard.__version__"' in text
+    assert 'attr = "agent_provenance.__version__"' in text
     project_table = text.split("\n[project]\n", 1)[1].split("\n[", 1)[0]
     assert not re.search(r"^version\s*=", project_table, re.M)

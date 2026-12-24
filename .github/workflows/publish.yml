@@ -25,7 +25,7 @@ jobs:
       - name: Release tag must match the package version
         if: github.event_name == 'release'
         run: |
-          version=$(ls dist/*.whl | sed -E 's|dist/takapay_guard-([^-]+)-.*|\1|')
+          version=$(ls dist/*.whl | sed -E 's|dist/agent_provenance-([^-]+)-.*|\1|')
           echo "tag ${GITHUB_REF_NAME}, package ${version}"
           test "${GITHUB_REF_NAME}" = "v${version}"
       - name: Run the tests against the built wheel
@@ -46,7 +46,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: testpypi
-      url: https://test.pypi.org/p/takapay-guard
+      url: https://test.pypi.org/p/agent-provenance
     permissions:
       id-token: write
     steps:
@@ -65,7 +65,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: pypi
-      url: https://pypi.org/p/takapay-guard
+      url: https://pypi.org/p/agent-provenance
     permissions:
       id-token: write
     steps:
