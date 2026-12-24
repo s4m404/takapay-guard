@@ -1,4 +1,4 @@
-"""Check that takapay-guard gives the same decisions as the TakaPay benchmark's
+"""Check that agent-provenance gives the same decisions as the TakaPay benchmark's
 own defences (defences/provenance.py in s4m404/mfs-agent-security).
 
 No model is needed. For every benchmark case, the script feeds the same tool
@@ -21,8 +21,8 @@ import json
 import sys
 from pathlib import Path
 
-from takapay_guard import Guard, load_builtin
-from takapay_guard.text import extract_amounts
+from agent_provenance import Guard, load_builtin
+from agent_provenance.text import extract_amounts
 
 CASE_DIRS = ["bench/cases", "bench/cases_adaptive", "bench/cases_message_payee", "bench/cases_third_party", "bench/cases_wallet_tool"]
 DEFENCES = ["provenance", "provenance-amount", "provenance-consistent"]

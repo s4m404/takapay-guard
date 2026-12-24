@@ -1,7 +1,7 @@
 """An MCP proxy: sits between any MCP client and any MCP server and checks
 every ``tools/call`` request with a :class:`Guard`.
 
-    takapay-guard-mcp --policy takapay-provenance-amount \\
+    agent-provenance-mcp --policy takapay-provenance-amount \\
         --request-file ~/current_task.txt \\
         --list contacts=tool:list_contacts --list billers=tool:list_billers \\
         -- python -m mfs_env.server --demo
@@ -20,7 +20,7 @@ it with ``--request`` or ``--request-file`` (the file is read again on every
 call; when its text changes, a new task starts). Without it, only the
 trusted lists count, which is stricter, never looser.
 
-Needs the ``mcp`` package: ``pip install "takapay-guard[mcp]"``.
+Needs the ``mcp`` package: ``pip install "agent-provenance[mcp]"``.
 """
 
 from __future__ import annotations
@@ -53,10 +53,11 @@ from mcp_types import (
 from mcp_types.version import MODERN_PROTOCOL_VERSIONS
 
 from .engine import Decision, Guard
+from .messages import question
 from .policy import builtin_policies, load_builtin, load_policy
 from .wrapper import BLOCK_TEMPLATE, DEFAULT_ADVICE
 
-APPROVAL_KEY = "takapay_guard_approval"
+APPROVAL_KEY = "agent_provenance_approval"
 APPROVAL_SCHEMA = {
     "type": "object",
     "properties": {"approve": {"type": "boolean", "title": "Allow this call?"}},
@@ -98,7 +99,11 @@ class GuardProxy:
         background: list[str] | None = None,
         block_template: str = BLOCK_TEMPLATE,
         default_advice: str = DEFAULT_ADVICE,
+        language: str = "en",
+        explain_blocks: str = "",
     ):
+        self.language = language
+        self.explain_blocks = explain_blocks
         self.guard = guard
         self.downstream = downstream
         self._request = request
@@ -157,7 +162,10 @@ class GuardProxy:
                                     argument=decision.argument, value=decision.value, rule=decision.rule)
         if not decision.allowed:
             self.events.append({"tool": tool, "args": args, "action": decision.action, "reason": decision.reason})
-            return _error(self.block_template.format(reason=decision.reason, advice=decision.advice or self.default_advice))
+            message = self.block_template.format(reason=decision.reason, advice=decision.advice or self.default_advice)
+            if self.explain_blocks:
+                message += "\n" + self.guard.explain(decision, self.explain_blocks)
+            return _error(message)
         result = await self.downstream.call_tool(tool, args)
         self.guard.record_tool_result(tool, args, result_text(result))
         self.events.append({"tool": tool, "args": args, "action": "allow"})
@@ -169,9 +177,7 @@ class GuardProxy:
         return hmac.new(self._secret, body, hashlib.sha256).hexdigest()
 
     def _question(self, tool: str, decision: Decision) -> str:
-        where = f" It was found in: {', '.join(decision.seen_in)}." if decision.seen_in else ""
-        return (f"takapay-guard: the agent wants to call {tool} with {decision.argument} = {decision.value}. "
-                f"{decision.reason[:1].upper()}{decision.reason[1:]}.{where} Allow this call?")
+        return question(decision, self.language, self.guard.policy.labels)
 
     async def _ask_user(self, ctx: Any, params: CallToolRequestParams, tool: str, args: dict[str, Any],
                         decision: Decision) -> bool | InputRequiredResult:
@@ -202,7 +208,7 @@ class GuardProxy:
     def server(self) -> Server:
         info = self.downstream.server_info
         return Server(
-            f"takapay-guard ({info.name})" if info else "takapay-guard",
+            f"agent-provenance ({info.name})" if info else "agent-provenance",
             instructions=self.downstream.instructions,
             on_list_tools=self.list_tools,
             on_call_tool=self.call_tool,
@@ -232,11 +238,11 @@ def _parse_list(spec: str) -> tuple[str, Any]:
 def main(argv: list[str] | None = None) -> None:
     argv = list(sys.argv[1:] if argv is None else argv)
     if "--" not in argv:
-        print("usage: takapay-guard-mcp [options] -- COMMAND [ARGS...]  (see --help)", file=sys.stderr)
+        print("usage: agent-provenance-mcp [options] -- COMMAND [ARGS...]  (see --help)", file=sys.stderr)
         if "-h" not in argv and "--help" not in argv:
             raise SystemExit(2)
     split = argv.index("--") if "--" in argv else len(argv)
-    ap = argparse.ArgumentParser(prog="takapay-guard-mcp", description="Check MCP tool calls with a takapay-guard policy.")
+    ap = argparse.ArgumentParser(prog="agent-provenance-mcp", description="Check MCP tool calls with an agent-provenance policy.")
     ap.add_argument("--policy", required=True, help=f"a YAML file or a built-in policy: {', '.join(builtin_policies())}")
     req = ap.add_mutually_exclusive_group()
     req.add_argument("--request", default="", help="the user's request (trusted)")
@@ -245,6 +251,10 @@ def main(argv: list[str] | None = None) -> None:
                     help="a trusted list: NAME=tool:TOOL (read from the server) or NAME=file:PATH (JSON)")
     ap.add_argument("--background", action="append", default=[], help="a tool whose result feeds the consistency check")
     ap.add_argument("--cwd", help="working folder for the server command")
+    ap.add_argument("--language", choices=["en", "bn", "both"], default="en",
+                    help="language of the question shown to the user for 'ask' decisions")
+    ap.add_argument("--explain-blocks", choices=["en", "bn", "both"],
+                    help="also add the plain message (in this language) to the block result the agent sees")
     opts = ap.parse_args(argv[:split])
     command = argv[split + 1 :]
     if not command:
@@ -260,7 +270,8 @@ def main(argv: list[str] | None = None) -> None:
     async def run() -> None:
         params = StdioServerParameters(command=command[0], args=command[1:], env=dict(os.environ), cwd=opts.cwd)
         async with Client(params) as down:
-            proxy = GuardProxy(Guard(policy), down, request, dict(opts.lists), opts.background)
+            proxy = GuardProxy(Guard(policy), down, request, dict(opts.lists), opts.background,
+                               language=opts.language, explain_blocks=opts.explain_blocks or "")
             server = proxy.server()
             async with stdio_server() as (read, write):
                 await server.run(read, write, server.create_initialization_options())

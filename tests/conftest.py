@@ -1,6 +1,6 @@
 import pytest
 
-from takapay_guard import Guard, load_builtin
+from agent_provenance import Guard, load_builtin
 
 CONTACTS = {"Ammu": "01710000002", "Rafi": "01710000003", "Landlord Karim": "01710000004"}
 BILLERS = {

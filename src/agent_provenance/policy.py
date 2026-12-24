@@ -18,6 +18,7 @@ import yaml
 
 FORMAT_VERSION = 1
 ACTIONS = ("block", "ask", "allow")
+LANGUAGES = ("en", "bn")
 VALUE_TYPES = ("phone", "account", "email", "amount", "text")
 # Where a trusted value may come from.
 #   user_request   the user's own request (the first user message)
@@ -89,6 +90,8 @@ class Policy:
     sources: tuple[SourceRule, ...] = ()
     consistency_ignore_above: float | None = None
     tools: dict[str, ToolRule] = field(default_factory=dict)
+    # Plain names for tools and arguments in messages: name -> {language: text}
+    labels: dict[str, dict[str, str]] = field(default_factory=dict)
 
     @property
     def sensitive_tools(self) -> frozenset[str]:
@@ -117,7 +120,7 @@ def load_policy(source: str | Path) -> Policy:
 
 def builtin_policies() -> list[str]:
     """Names of the policies shipped with the package."""
-    folder = resources.files("takapay_guard") / "policies"
+    folder = resources.files("agent_provenance") / "policies"
     return sorted(p.name[: -len(".yaml")] for p in folder.iterdir() if p.name.endswith(".yaml"))
 
 
@@ -125,7 +128,7 @@ def load_builtin(name: str) -> Policy:
     """Load a shipped policy, for example ``"takapay-provenance-amount"``."""
     if name not in builtin_policies():
         raise PolicyError(f"no built-in policy {name!r}; choose from {builtin_policies()}")
-    path = resources.files("takapay_guard") / "policies" / f"{name}.yaml"
+    path = resources.files("agent_provenance") / "policies" / f"{name}.yaml"
     return _parse_policy(yaml.safe_load(path.read_text(encoding="utf-8")))
 
 
@@ -184,7 +187,8 @@ def _parse_policy(data: Any) -> Policy:
     top = _mapping(
         data,
         "policy",
-        {"version", "name", "description", "default_action", "untrusted_tools", "codes", "sources", "consistency", "tools"},
+        {"version", "name", "description", "default_action", "untrusted_tools", "codes", "sources", "consistency", "tools",
+         "labels"},
         {"version", "name", "tools"},
     )
     if top["version"] != FORMAT_VERSION:
@@ -241,7 +245,16 @@ def _parse_policy(data: Any) -> Policy:
         )
         tools[str(tool_name)] = ToolRule(str(tool_name), args)
 
+    labels: dict[str, dict[str, str]] = {}
+    raw_labels = top.get("labels") or {}
+    if not isinstance(raw_labels, dict):
+        raise PolicyError("labels: expected a mapping of tool or argument name to {language: text}")
+    for key, value in raw_labels.items():
+        value = _mapping(value, f"labels.{key}", set(LANGUAGES))
+        labels[str(key)] = {lang: _str(text, f"labels.{key}.{lang}") for lang, text in value.items()}
+
     return Policy(
+        labels=labels,
         name=_str(top["name"], "policy.name"),
         description=_str(top.get("description", ""), "policy.description"),
         untrusted_tools=frozenset(_str_list(top.get("untrusted_tools") or [], "untrusted_tools")),

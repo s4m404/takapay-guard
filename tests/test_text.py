@@ -1,4 +1,4 @@
-from takapay_guard.text import extract_amounts, extract_numbers, join_digit_groups, normalise_number, normalise_text
+from agent_provenance.text import extract_amounts, extract_numbers, join_digit_groups, normalise_number, normalise_text
 
 
 def test_normalise_number_handles_bangla_digits_spaces_and_country_code():

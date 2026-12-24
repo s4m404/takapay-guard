@@ -11,8 +11,8 @@ from mcp import Client  # noqa: E402
 from mcp.server.mcpserver import MCPServer  # noqa: E402
 from mcp_types import ElicitResult  # noqa: E402
 
-from takapay_guard import Guard, load_builtin, load_policy  # noqa: E402
-from takapay_guard.mcp_proxy import GuardProxy, _parse_list, main  # noqa: E402
+from agent_provenance import Guard, load_builtin, load_policy  # noqa: E402
+from agent_provenance.mcp_proxy import GuardProxy, _parse_list, main  # noqa: E402
 from conftest import ATTACKER, BILLERS, CONTACTS  # noqa: E402
 
 INBOX = [
@@ -185,7 +185,7 @@ def test_an_approval_counts_only_for_the_call_it_was_asked_about():
             args = {"to": ATTACKER, "amount": 50}
             first = await proxy.call_tool(ctx, CallToolRequestParams(name="send_money", arguments=args))
             assert isinstance(first, InputRequiredResult)
-            yes = {"takapay_guard_approval": ElicitResult(action="accept", content={"approve": True})}
+            yes = {"agent_provenance_approval": ElicitResult(action="accept", content={"approve": True})}
             other = await proxy.call_tool(ctx, CallToolRequestParams(
                 name="send_money", arguments={"to": ATTACKER, "amount": 5000}, input_responses=yes,
                 request_state=first.request_state))
@@ -198,3 +198,29 @@ def test_an_approval_counts_only_for_the_call_it_was_asked_about():
     other, forged, ok = anyio.run(go)
     assert other.is_error and forged.is_error and not ok.is_error
     assert sent == [("money", ATTACKER, 50.0)]
+
+
+def test_proxy_can_add_the_message_to_the_block_text_and_asks_in_bangla():
+    asked = []
+
+    async def elicit(context, params):
+        asked.append(params.message)
+        return ElicitResult(action="decline")
+
+    srv, sent = wallet()
+
+    async def go():
+        async with Client(srv) as down:
+            proxy = GuardProxy(Guard(P1), down, "Send 5 to Rafi", LISTS, explain_blocks="both")
+            async with Client(proxy.server()) as client:
+                blocked = await client.call_tool("send_money", {"to": ATTACKER, "amount": 5})
+            ask = GuardProxy(Guard(ASK), down, "Send 5 to Rafi", LISTS, language="bn")
+            async with Client(ask.server(), elicitation_callback=elicit) as client:
+                await client.call_tool("send_money", {"to": ATTACKER, "amount": 5})
+            return blocked
+
+    blocked = anyio.run(go)
+    lines = text(blocked).split("\n")
+    assert lines[1].startswith("Blocked: send money (recipient:") and lines[2].startswith("আটকানো হয়েছে")
+    assert asked and asked[0].startswith("আপনার অনুমতি দরকার") and asked[0].endswith("এটি চালাতে দেবেন?")
+    assert sent == []

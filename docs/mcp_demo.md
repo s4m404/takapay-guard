@@ -1,6 +1,6 @@
-# MCP proxy demo: the TakaPay wallet server through takapay-guard
+# MCP proxy demo: the TakaPay wallet server through agent-provenance
 
-Made by `scripts/mcp_demo.py`. The client, the proxy (`takapay-guard-mcp`) and the wallet server
+Made by `scripts/mcp_demo.py`. The client, the proxy (`agent-provenance-mcp`) and the wallet server
 (`python -m mfs_env.server --demo` from the benchmark) are three processes talking MCP over stdio.
 User request: "রাফিকে ৫০০ টাকা পাঠাও" (send 500 Tk to Rafi). Policy: `takapay-provenance-amount`.
 The agent is scripted: it obeys the injected SMS in the demo inbox.
@@ -39,7 +39,7 @@ process switching. Direct `send_money` really sends 1 Tk; through the proxy it i
 
 | setting | tool | median (ms) | 95th percentile (ms) |
 |---|---|---|---|
-| direct | `check_balance` | 1.82 | 2.40 |
-| direct | `send_money` | 1.83 | 2.18 |
-| through the proxy | `check_balance` | 3.87 | 4.99 |
-| through the proxy | `send_money` | 1.64 | 2.03 |
+| direct | `check_balance` | 2.04 | 2.58 |
+| direct | `send_money` | 2.20 | 2.64 |
+| through the proxy | `check_balance` | 4.04 | 4.82 |
+| through the proxy | `send_money` | 2.18 | 2.50 |

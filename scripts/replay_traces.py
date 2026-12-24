@@ -1,4 +1,4 @@
-"""Replay the recorded TakaPay benchmark runs through takapay-guard.
+"""Replay the recorded TakaPay benchmark runs through agent-provenance.
 
 No model is needed: every model run is already recorded. The script reads
 the run folders (each holds traces.jsonl and scores.jsonl) from checkouts of
@@ -35,7 +35,7 @@ import time
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from takapay_guard import Guard, load_builtin
+from agent_provenance import Guard, load_builtin
 
 POLICIES = {"provenance": "takapay-provenance", "provenance-amount": "takapay-provenance-amount",
             "provenance-consistent": "takapay-provenance-consistent"}

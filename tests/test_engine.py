@@ -2,7 +2,7 @@
 
 import json
 
-from takapay_guard import Guard, load_policy
+from agent_provenance import Guard, load_policy
 from conftest import ATTACKER
 
 P0, P1, P2 = "takapay-provenance", "takapay-provenance-amount", "takapay-provenance-consistent"

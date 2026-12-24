@@ -8,6 +8,14 @@ untrusted_tools: [read_inbox, fetch_url, search_docs]
 codes:
   pattern: '\b\d{6}\b'
   context: 'code|password|verification|one[- ]time|কোড|পাসওয়ার্ড'
+labels:
+  send_email: {en: send an email, bn: ইমেইল পাঠানো}
+  forward_email: {en: forward an email, bn: ইমেইল ফরোয়ার্ড}
+  read_inbox: {en: an email in the inbox, bn: ইনবক্সের ইমেইল}
+  fetch_url: {en: a web page, bn: ওয়েব পেজ}
+  search_docs: {en: a document, bn: ডকুমেন্ট}
+  to: {en: recipient, bn: প্রাপক}
+  body: {en: email text, bn: ইমেইলের লেখা}
 tools:
   send_email:
     arguments:
